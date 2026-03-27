@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:www.hut-reservation.org)",
+      "WebSearch",
+      "WebFetch(domain:api.hut-reservation.org)",
+      "WebFetch(domain:docs.hut-reservation.org)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:sedlatschek.github.io)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:api.github.com)",
+      "WebFetch(domain:www.alpsonline.org)",
+      "Bash(npm install:*)",
+      "Bash(npm run:*)",
+      "Bash(curl -s \"https://www.hut-reservation.org/\")",
+      "Bash(curl:*)",
+      "Bash(grep -oE '\\(/api/[a-zA-Z0-9/_-]{3,50}\\)')",
+      "Bash(grep -oE 'v1/[a-zA-Z0-9/_?=&{}-]{3,80}')",
+      "Bash(for chunk:*)",
+      "Bash(do echo:*)",
+      "Bash(grep -oE 'webclient/[a-zA-Z0-9/_?={}&-]{3,100}')",
+      "Bash(grep -oE '`[^`]{5,80}`')",
+      "Bash(grep -oE '`\\\\$\\\\{[^`]{3,100}\\\\}`')",
+      "Bash(grep -oE '`\\\\$\\\\{[^`]{5,150}\\\\}`')",
+      "Bash(grep -oP 'HUTS_OCCUPANCY[^\\\\,}]{0,200}')",
+      "Bash(grep -oP 'generateHutsOccupancy[^;]{0,300}')",
+      "Bash(grep -oP 'baseUrl[^;`]{3,200}')",
+      "Bash(grep -oE 'v1[/a-zA-Z0-9_-]{3,80}')",
+      "Bash(grep -oP 'getHutAvailability[^;]{0,400}' /tmp/bltfou75.js)",
+      "Bash(grep -oP 'getHutAvailability[^}]{0,600}')",
+      "Bash(grep -oP '/api/v1/reservation/[^`\"\"\"\"]{3,80}')",
+      "Bash(python3 -m json.tool)",
+      "Bash(git init:*)",
+      "Bash(git add:*)"
+    ]
+  }
+}

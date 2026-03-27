@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DAV Hut Finder — Documentation</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      color: #1e293b;
+      background: #f8fafc;
+      margin: 0;
+      padding: 0;
+    }
+    .page { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+    h1 { font-size: 2rem; font-weight: 800; margin-bottom: 0.25rem; }
+    h2 { font-size: 1.3rem; font-weight: 700; margin-top: 2.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.4rem; }
+    h3 { font-size: 1.05rem; font-weight: 600; margin-top: 1.5rem; color: #047857; }
+    p  { margin: 0.6rem 0; }
+    ul, ol { padding-left: 1.4rem; }
+    li { margin: 0.3rem 0; }
+    code {
+      font-family: 'Fira Code', 'Courier New', monospace;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 0.1em 0.4em;
+      font-size: 0.88em;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 1.2rem 1.5rem;
+      overflow-x: auto;
+      font-size: 0.88em;
+    }
+    pre code { background: none; border: none; padding: 0; color: inherit; }
+    .badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 0.15em 0.7em;
+      font-size: 0.8em;
+      font-weight: 700;
+      margin-right: 0.3em;
+    }
+    .badge-green  { background: #d1fae5; color: #065f46; }
+    .badge-amber  { background: #fef3c7; color: #92400e; }
+    .badge-red    { background: #fee2e2; color: #991b1b; }
+    .badge-slate  { background: #f1f5f9; color: #475569; }
+    .callout {
+      border-left: 4px solid #10b981;
+      background: #ecfdf5;
+      padding: 0.8rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1rem 0;
+    }
+    .callout-warn {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+    .callout-info {
+      border-color: #3b82f6;
+      background: #eff6ff;
+    }
+    a { color: #059669; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+    th, td { padding: 0.5rem 0.8rem; border: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f1f5f9; font-weight: 600; }
+    .toc { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem 1.5rem; margin-bottom: 2rem; }
+    .toc a { text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .toc ol { margin: 0.4rem 0; }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <h1>⛰️ DAV Hut Finder</h1>
+  <p style="color:#64748b; font-size:0.95rem;">
+    A Next.js web application for finding available Alpine Club huts across all registered
+    huts on <a href="https://www.hut-reservation.org" target="_blank">hut-reservation.org</a>.
+  </p>
+  <p>
+    <a href="/">← Back to the app</a>
+  </p>
+
+  <nav class="toc">
+    <strong>Table of Contents</strong>
+    <ol>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#quickstart">Quick Start</a></li>
+      <li><a href="#how-it-works">How It Works</a></li>
+      <li><a href="#architecture">Architecture</a></li>
+      <li><a href="#api">API Reference</a></li>
+      <li><a href="#availability-statuses">Availability Statuses</a></li>
+      <li><a href="#limitations">Known Limitations</a></li>
+      <li><a href="#troubleshooting">Troubleshooting</a></li>
+      <li><a href="#data-sources">Data Sources</a></li>
+      <li><a href="#project-structure">Project Structure</a></li>
+    </ol>
+  </nav>
+
+  <!-- ================================================================ -->
+  <h2 id="overview">1. Overview</h2>
+
+  <p>
+    The DAV Hut Finder solves a usability gap in the official Alpine Club booking portal:
+    the official portal requires you to select a hut <em>first</em>, and only then can you
+    check its availability for a date. This app reverses that flow — you choose a date and
+    group size, and the app finds all huts that have beds free for you.
+  </p>
+
+  <p><strong>Key features:</strong></p>
+  <ul>
+    <li>Search by date and number of people across all ~340 active huts.</li>
+    <li>Real-time streaming results — huts appear as they are checked.</li>
+    <li>Filter results by availability status or hut name.</li>
+    <li>Direct links to the official booking page for each hut.</li>
+    <li>No login required to check availability (booking still requires an account).</li>
+  </ul>
+
+  <p><strong>Supported organisations:</strong></p>
+  <ul>
+    <li>DAV — Deutscher Alpenverein (German Alpine Club)</li>
+    <li>ÖAV — Österreichischer Alpenverein (Austrian Alpine Club)</li>
+    <li>SAC / CAS — Schweizer Alpen-Club (Swiss Alpine Club)</li>
+    <li>AVS — Alpenverein Südtirol (Alpine Club South Tyrol)</li>
+  </ul>
+
+  <!-- ================================================================ -->
+  <h2 id="quickstart">2. Quick Start</h2>
+
+  <h3>Prerequisites</h3>
+  <ul>
+    <li>Node.js 18 or later</li>
+    <li>npm (or pnpm / yarn)</li>
+  </ul>
+
+  <h3>Installation</h3>
+  <pre><code># Clone / navigate to the project directory
+cd hut-app
+
+# Install dependencies
+npm install
+
+# Start the development server
+npm run dev
+</code></pre>
+
+  <p>The app is now available at <code>http://localhost:3000</code>.</p>
+
+  <h3>Using the app</h3>
+  <ol>
+    <li>Open <code>http://localhost:3000</code> in your browser.</li>
+    <li>Select your <strong>arrival date</strong> using the date picker.</li>
+    <li>Enter your <strong>group size</strong> (number of people).</li>
+    <li>Click <strong>Search</strong>. Results stream in as each hut is checked.</li>
+    <li>Use the <strong>filter bar</strong> at the top of the results to narrow down by
+        name or availability status.</li>
+    <li>Click <strong>"Book on hut-reservation.org →"</strong> on any card to open the
+        official booking wizard for that hut.</li>
+    <li>Click <strong>Stop</strong> at any time to halt the search early.</li>
+  </ol>
+
+  <!-- ================================================================ -->
+  <h2 id="how-it-works">3. How It Works</h2>
+
+  <h3>Hut list</h3>
+  <p>
+    The list of all Alpine Club huts (IDs and names) is fetched at runtime from the community
+    dataset maintained by the
+    <a href="https://github.com/sedlatschek/dav-hut-extractor" target="_blank">
+      dav-hut-extractor</a> project, hosted on GitHub Pages. The dataset contains ~475 huts
+    (about 340 active). It is cached for 24 hours in memory.
+  </p>
+
+  <h3>Availability checking</h3>
+  <p>
+    The official <code>hut-reservation.org</code> API is authenticated — direct calls from
+    outside the Angular application return HTTP 401. The app works around this using the
+    <em>public booking wizard flow</em>:
+  </p>
+  <ol>
+    <li>
+      <strong>Establish a session</strong> — The Next.js API route makes an HTTP GET request
+      to <code>https://www.hut-reservation.org/reservation/book-hut/{id}/wizard</code>.
+      This is a public page (no login required to view). The server responds with session
+      cookies.
+    </li>
+    <li>
+      <strong>Query availability</strong> — Using the session cookies from step 1, the route
+      calls <code>/reservation/selectDate?date=DD.MM.YYYY</code>. This is the same endpoint
+      used internally by the old <code>alpsonline.org</code> system (which now redirects to
+      <code>hut-reservation.org</code>). If the endpoint is reachable and returns JSON, the
+      response contains per-category bed counts for the selected date.
+    </li>
+    <li>
+      <strong>Parse results</strong> — The JSON is parsed to determine how many beds are
+      free across all room categories. Huts are assigned a status (available, limited, full,
+      closed, unknown, error).
+    </li>
+  </ol>
+
+  <div class="callout callout-warn">
+    <strong>Note:</strong> If <code>hut-reservation.org</code> has updated its backend since
+    this app was written, the <code>selectDate</code> endpoint may no longer be accessible.
+    In that case, all huts will show <span class="badge badge-slate">Unknown</span> status,
+    and you can still use the direct booking links to check each hut manually.
+  </div>
+
+  <h3>Streaming</h3>
+  <p>
+    The backend API route uses <strong>Server-Sent Events (SSE)</strong> to push results to
+    the browser incrementally. Up to 8 huts are checked concurrently. As each batch completes,
+    results appear on screen in real time without waiting for all huts to finish.
+  </p>
+
+  <!-- ================================================================ -->
+  <h2 id="architecture">4. Architecture</h2>
+
+  <h3>Request flow</h3>
+  <pre><code>Browser
+  │
+  ├─ GET /api/huts              → fetches hut list from GitHub Pages
+  │
+  └─ GET /api/availability?...  → opens SSE stream
+       │
+       ├─ [batch 1, 8 huts in parallel]
+       │    ├─ GET hut-reservation.org/reservation/book-hut/1/wizard  (session)
+       │    └─ GET hut-reservation.org/reservation/selectDate?date=…  (availability)
+       │
+       ├─ [batch 2, 8 huts] ...
+       │
+       └─ SSE events: result | progress | done | error
+</code></pre>
+
+  <h3>Technology stack</h3>
+  <table>
+    <tr><th>Layer</th><th>Technology</th><th>Why</th></tr>
+    <tr>
+      <td>Framework</td>
+      <td>Next.js 14 (App Router)</td>
+      <td>Server components + API routes in one project</td>
+    </tr>
+    <tr>
+      <td>Language</td>
+      <td>TypeScript</td>
+      <td>Type-safe API contracts between frontend and backend</td>
+    </tr>
+    <tr>
+      <td>Styling</td>
+      <td>Tailwind CSS</td>
+      <td>Utility-first, no build-time CSS overhead</td>
+    </tr>
+    <tr>
+      <td>HTTP client</td>
+      <td>Native <code>fetch</code> (Node.js 18+)</td>
+      <td>No extra dependency; supports AbortController for timeouts</td>
+    </tr>
+    <tr>
+      <td>Streaming</td>
+      <td>Server-Sent Events (SSE)</td>
+      <td>Simple uni-directional push; works with Next.js streaming</td>
+    </tr>
+    <tr>
+      <td>Hut data</td>
+      <td>dav-hut-extractor (GitHub Pages)</td>
+      <td>Community-maintained index of all Alpine Club hut IDs</td>
+    </tr>
+  </table>
+
+  <!-- ================================================================ -->
+  <h2 id="api">5. API Reference</h2>
+
+  <h3>GET /api/huts</h3>
+  <p>Returns the list of active huts.</p>
+  <p><strong>Response:</strong></p>
+  <pre><code>{
+  "huts": [
+    { "id": 63, "name": "Zugspitzhaus DAV", "active": true },
+    ...
+  ]
+}</code></pre>
+
+  <h3>GET /api/availability</h3>
+  <p>Streams availability results as Server-Sent Events.</p>
+  <p><strong>Query parameters:</strong></p>
+  <table>
+    <tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><td><code>date</code></td><td>string</td><td>Yes</td><td>ISO date, e.g. <code>2026-07-15</code></td></tr>
+    <tr><td><code>persons</code></td><td>number</td><td>Yes</td><td>Group size (min 1)</td></tr>
+    <tr><td><code>hutIds</code></td><td>string</td><td>No</td><td>Comma-separated hut IDs to restrict search</td></tr>
+  </table>
+
+  <p><strong>SSE event types:</strong></p>
+  <pre><code>// Individual hut result
+data: { "type": "result", "payload": { ...AvailabilityResult } }
+
+// Batch progress update
+data: { "type": "progress", "checked": 40, "total": 340 }
+
+// Search complete
+data: { "type": "done" }
+
+// Fatal error
+data: { "type": "error", "message": "..." }</code></pre>
+
+  <p><strong>AvailabilityResult schema:</strong></p>
+  <pre><code>{
+  hutId:      number,
+  hutName:    string,
+  status:     "available" | "limited" | "full" | "closed" | "unknown" | "error",
+  freeRooms:  number,   // total free beds across all categories
+  totalRooms: number,   // total capacity
+  categories: [         // per-category detail
+    {
+      hutBedCategoryId:   number,
+      bedCategoryId:      number,
+      bedCategoryType:    string,  // e.g. "Massenlager"
+      bookingEnabled:     boolean,
+      closed:             boolean,
+      freeRoom:           number,
+      totalRoom:          number,
+      reservationDate:    string,
+      reservedRoomsRatio: number   // 0.0–1.0
+    }
+  ],
+  bookingUrl: string,   // link to hut-reservation.org
+  error?:     string    // only present when status = "error"
+}</code></pre>
+
+  <!-- ================================================================ -->
+  <h2 id="availability-statuses">6. Availability Statuses</h2>
+
+  <table>
+    <tr><th>Badge</th><th>Meaning</th><th>Action</th></tr>
+    <tr>
+      <td><span class="badge badge-green">Available</span></td>
+      <td>
+        Enough free beds for your group size. Free beds ≥ <code>persons</code> AND
+        occupancy &lt; 80 %.
+      </td>
+      <td>Click "Book" to reserve.</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-amber">Limited</span></td>
+      <td>
+        Some beds free but fewer than your group size, OR occupancy ≥ 80 %.
+        Booking may still be possible for smaller groups or alternative dates.
+      </td>
+      <td>Check the booking page — partial bookings may be available.</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-red">Full</span></td>
+      <td>No free beds on that date (all booking-enabled categories report 0 free).</td>
+      <td>Try another date or a nearby hut.</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-slate">Closed</span></td>
+      <td>The hut is closed on this date (seasonal closure, maintenance, etc.).</td>
+      <td>Choose a different date.</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-slate">Unknown</span></td>
+      <td>
+        The availability API returned HTML instead of JSON — the
+        <code>selectDate</code> endpoint was not reachable in the current
+        session context. This is the expected fallback when the backend
+        changes.
+      </td>
+      <td>Check the hut manually on hut-reservation.org.</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-slate">Error</span></td>
+      <td>Network timeout, DNS failure, or unexpected server error.</td>
+      <td>Retry the search, or check the hut directly.</td>
+    </tr>
+  </table>
+
+  <!-- ================================================================ -->
+  <h2 id="limitations">7. Known Limitations</h2>
+
+  <h3>API authentication</h3>
+  <p>
+    The <code>hut-reservation.org</code> official REST API requires a logged-in session.
+    This app uses an unauthenticated scraping approach. If the platform changes its
+    backend (e.g. introduces CSRF tokens on the <code>selectDate</code> call), availability
+    data will no longer be retrieved and all results will show
+    <span class="badge badge-slate">Unknown</span>.
+  </p>
+
+  <h3>Speed</h3>
+  <p>
+    Each hut requires two sequential HTTP requests (session + selectDate), with a 12-second
+    timeout per hut. With 8 concurrent workers and ~340 active huts, a full search takes
+    approximately 1–4 minutes depending on server latency. The streaming interface shows
+    results as they arrive so you do not need to wait.
+  </p>
+
+  <h3>Rate limiting</h3>
+  <p>
+    Making hundreds of requests to <code>hut-reservation.org</code> in quick succession
+    may trigger rate limiting or temporary IP blocks. If you encounter many errors or
+    timeouts, wait a few minutes before retrying.
+  </p>
+
+  <h3>Hut list freshness</h3>
+  <p>
+    The hut list is sourced from the <code>dav-hut-extractor</code> community dataset, which
+    was last updated in October 2021. New huts added to <code>hut-reservation.org</code>
+    after that date will not appear. The availability data itself is fetched live from
+    the booking portal.
+  </p>
+
+  <h3>No booking integration</h3>
+  <p>
+    This app is a read-only availability finder. To actually book a hut you must visit
+    <code>hut-reservation.org</code> and create an account there. The "Book" links in
+    each card take you directly to the booking wizard for the relevant hut.
+  </p>
+
+  <!-- ================================================================ -->
+  <h2 id="troubleshooting">8. Troubleshooting</h2>
+
+  <h3>All results show "Unknown"</h3>
+  <p>
+    The <code>/reservation/selectDate</code> endpoint is probably no longer accessible
+    without a proper authenticated session. The site may have been updated since this app
+    was written. You can still use the "Book" links to check each hut manually, or
+    consider opening the browser dev-tools on <code>hut-reservation.org</code> to find
+    the new API endpoint and updating <code>src/lib/availability.ts</code> accordingly.
+  </p>
+
+  <h3>Search is very slow</h3>
+  <p>
+    Increase the concurrency setting in <code>src/app/api/availability/route.ts</code>:
+  </p>
+  <pre><code>const CONCURRENCY = 15; // default is 8</code></pre>
+  <p>
+    Be aware that too high a value may cause rate limiting by the server.
+  </p>
+
+  <h3>"Failed to fetch hut list" error</h3>
+  <p>
+    The GitHub Pages endpoint for the hut list is unreachable. Check your internet
+    connection, or replace the URL in <code>src/lib/huts.ts</code> with a local JSON
+    file if you have the data cached.
+  </p>
+
+  <h3>Dev server crashes with "heap out of memory"</h3>
+  <p>
+    Running many concurrent HTTP requests can exhaust Node.js memory. Reduce concurrency
+    or increase the Node.js heap:
+  </p>
+  <pre><code>NODE_OPTIONS=--max-old-space-size=2048 npm run dev</code></pre>
+
+  <!-- ================================================================ -->
+  <h2 id="data-sources">9. Data Sources</h2>
+
+  <table>
+    <tr><th>Data</th><th>Source</th><th>Freshness</th></tr>
+    <tr>
+      <td>Hut IDs &amp; names</td>
+      <td>
+        <a href="https://sedlatschek.github.io/dav-hut-extractor/huts/index.json"
+           target="_blank">dav-hut-extractor</a>
+      </td>
+      <td>Community dataset, last snapshot Oct 2021; cached 24 h in-app</td>
+    </tr>
+    <tr>
+      <td>Live availability</td>
+      <td>
+        <a href="https://www.hut-reservation.org" target="_blank">hut-reservation.org</a>
+      </td>
+      <td>Real-time (fetched on every search)</td>
+    </tr>
+    <tr>
+      <td>Booking wizard</td>
+      <td>
+        <a href="https://www.hut-reservation.org/reservation/book-hut/{id}/wizard"
+           target="_blank">hut-reservation.org</a>
+      </td>
+      <td>Real-time; operated by ELCA Informatik on behalf of DAV/ÖAV/SAC/AVS</td>
+    </tr>
+  </table>
+
+  <div class="callout callout-info">
+    The booking platform was developed by
+    <a href="https://www.elca.ch" target="_blank">ELCA Informatik AG</a> and the Swiss Alpine
+    Club, replacing the legacy <code>alpsonline.org</code> system in late 2024.
+    It handles approximately 1.5 million reservations per year across 500+ huts.
+  </div>
+
+  <!-- ================================================================ -->
+  <h2 id="project-structure">10. Project Structure</h2>
+
+  <pre><code>hut-app/
+├── src/
+│   ├── app/
+│   │   ├── layout.tsx                   # Root HTML layout
+│   │   ├── page.tsx                     # Main search page (client component)
+│   │   ├── globals.css                  # Tailwind base + custom styles
+│   │   └── api/
+│   │       ├── huts/route.ts            # GET /api/huts — hut list
+│   │       └── availability/route.ts    # GET /api/availability — SSE stream
+│   ├── components/
+│   │   ├── SearchForm.tsx               # Date picker + group size form
+│   │   ├── HutCard.tsx                  # Single hut result card
+│   │   └── HutResults.tsx              # Results list with filters + progress
+│   └── lib/
+│       ├── types.ts                     # Shared TypeScript interfaces
+│       ├── huts.ts                      # Hut list fetching + utilities
+│       └── availability.ts             # Core availability-checking logic
+├── public/
+│   └── docs.html                        # This documentation file
+├── package.json
+├── next.config.mjs
+├── tailwind.config.ts
+├── postcss.config.mjs
+└── tsconfig.json
+</code></pre>
+
+  <h3>Key files explained</h3>
+
+  <p>
+    <code>src/lib/availability.ts</code> — Contains the availability checker. If the
+    scraping approach breaks, this is the file to update. The function
+    <code>checkHutAvailability(hutId, hutName, date, persons)</code> returns an
+    <code>AvailabilityResult</code>. The two-step flow (session request → selectDate call)
+    is clearly documented with inline comments.
+  </p>
+
+  <p>
+    <code>src/app/api/availability/route.ts</code> — The Next.js API route that fans out
+    availability checks across all huts, streams SSE events, and controls concurrency.
+    Adjust <code>CONCURRENCY</code> here.
+  </p>
+
+  <p>
+    <code>src/lib/huts.ts</code> — Hut list management. The 24-hour cache is implemented
+    with an in-memory variable; for production you could replace this with Redis or a
+    database.
+  </p>
+
+  <hr style="margin-top:3rem; border-color:#e2e8f0;" />
+  <p style="color:#94a3b8; font-size:0.85rem; text-align:center;">
+    DAV Hut Finder — personal tool for Alpine Club hut availability.
+    Not affiliated with DAV, ÖAV, SAC, AVS, or ELCA Informatik.
+  </p>
+
+</div>
+</body>
+</html>
