@@ -31,7 +31,8 @@
       "Bash(grep -oP '/api/v1/reservation/[^`\"\"\"\"]{3,80}')",
       "Bash(python3 -m json.tool)",
       "Bash(git init:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
     ]
   }
 }
